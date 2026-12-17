@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VoiceWriter for Chrome: Privacy Policy</title>
+<meta name="description" content="How the VoiceWriter Chrome extension handles your voice, your voicemail recording, selected text and API key." />
+<meta name="theme-color" content="#000000" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="assets/favicon.ico" sizes="any" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg: #000; --text: #ededed; --muted: #9a9aa0; --line: #1c1c1e; --brand: #d6486c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body { font: 16px/1.65 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 64px; }
+  a { color: var(--brand); }
+  .back { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font: 600 16px "Space Grotesk", sans-serif; margin-bottom: 36px; }
+  .back svg { width: 28px; height: 28px; }
+  h1 { font: 700 clamp(28px, 5vw, 40px)/1.15 "Space Grotesk", sans-serif; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font: 600 21px/1.3 "Space Grotesk", sans-serif; margin: 40px 0 10px; }
+  .date { color: var(--muted); margin: 0 0 28px; }
+  ul { padding-left: 20px; }
+  li { margin: 6px 0; }
+  code { font: 14px ui-monospace, "Cascadia Code", Consolas, monospace; background: #111114; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#000" stroke="#2a2a2e"/><rect x="6" y="17" width="4.6" height="10.6" rx="2.3" fill="#d6486c"/><rect x="13" y="12" width="4.6" height="15.6" rx="2.3" fill="#d6486c"/><path d="M21.7 6.2V21.5q0 4.3 4.3 4.3H26" fill="none" stroke="#d6486c" stroke-width="4.6" stroke-linecap="round"/></svg>
+    VoiceWriter
+  </a>
+
+  <h1>VoiceWriter for Chrome: Privacy Policy</h1>
+  <p class="date">Effective November 18, 2026</p>
+
+  <p>VoiceWriter is a Chrome extension with these features:</p>
+  <ul>
+    <li>play a voicemail you recorded into calls on web dialers (SayIt);</li>
+    <li>dictate into text fields, or onto a see-through board you can copy from (Board);</li>
+    <li>hear selected text read aloud;</li>
+    <li>rewrite selected text (Refine, Professional, Humanize).</li>
+  </ul>
+  <p>The speech and writing features use <strong>your own Groq API key</strong>. VoiceWriter has no servers of its own, and its developers never receive your data.</p>
+
+  <h2>What VoiceWriter sends, and where</h2>
+  <p>VoiceWriter sends data only when you use a feature. Nothing is sent in the background. Requests go directly from your browser to <a href="https://groq.com" rel="noopener">Groq</a> (<code>api.groq.com</code>), authenticated with your API key:</p>
+  <div class="table-wrap">
+    <table>
+      <tr><th>When youâ€¦</th><th>What is sent to Groq</th></tr>
+      <tr><td>Hold the dictation shortcut (default Alt+C), with or without the board open</td><td>The microphone audio recorded while you hold the key. If "Clean up with AI" is on, the transcribed text is sent too.</td></tr>
+      <tr><td>Use Read aloud (Control+Alt+C, the right-click menu, or the Read aloud box)</td><td>What you selected: selected text, the cell(s) you selected in a spreadsheet, or the text box you clicked into. Or the text you typed in the Read aloud box.</td></tr>
+      <tr><td>Use Refine, Professional or Humanize (Alt+R / Alt+P / Alt+H or the right-click menu)</td><td>What you selected: selected text, the cell(s) you selected in a spreadsheet, or the text field you clicked into.</td></tr>
+      <tr><td>Click Test next to an API key</td><td>A request that lists Groq models, to check that the key works.</td></tr>
+    </table>
+  </div>
+  <p>Groq processes this data under its own terms and <a href="https://groq.com/privacy-policy/" rel="noopener">privacy policy</a>. VoiceWriter doesn't send your data to anyone else.</p>
+  <p><strong>SayIt sends nothing to Groq or anywhere else.</strong></p>
+  <ul>
+    <li>Your recorded voicemail is stored only in your browser.</li>
+    <li>On dialer sites (Aloware, GoHighLevel / LeadConnector, HubSpot, and sites you add), VoiceWriter passes the page's microphone through itself. That way it can play your saved message into the call when you press the SayIt key. Your voicemail recording is cleaned up (noise reduction, clearer tone) on your computer.</li>
+    <li>Your microphone audio still goes only where the dialer sends it. VoiceWriter doesn't record it or send it anywhere.</li>
+  </ul>
+
+  <h2>What VoiceWriter stores on your device</h2>
+  <p>Using Chrome's extension storage, only on your device:</p>
+  <ul>
+    <li>your Groq API key(s);</li>
+    <li>your settings (shortcuts, voice, language, microphone choice, insertion mode, the board's look, SayIt options and the dialer sites you added);</li>
+    <li>your SayIt voicemail recording;</li>
+    <li>where you last put the board, and its text size;</li>
+    <li>simple daily usage counters (number of requests and seconds of audio), used for the usage meters;</li>
+    <li>the last text you typed in the Read aloud box, and the board's text. These are kept in session storage and cleared when Chrome closes.</li>
+  </ul>
+  <p>None of this is synced to your Google account or sent to the developers. Uninstalling the extension deletes it.</p>
+
+  <h2>What VoiceWriter does not do</h2>
+  <ul>
+    <li>No analytics, tracking, advertising or fingerprinting.</li>
+    <li>No selling or sharing of your data, and no use of it for any purpose other than the feature you used.</li>
+    <li>No reading of pages in the background. On web pages, VoiceWriter only acts when you press one of its shortcuts or choose one of its right-click items. Then it reads only what you selected (text, spreadsheet cells) or the box you are typing in. Password fields are ignored.</li>
+    <li>No listening of its own except while you hold the dictation key, or record your voicemail. On a dialer's call it only passes along the microphone the dialer itself opened.</li>
+  </ul>
+
+  <h2>Permissions and why they are needed</h2>
+  <ul>
+    <li><strong>Microphone</strong> (asked once, on a VoiceWriter page): to record dictation, and your SayIt voicemail.</li>
+    <li><strong>storage</strong> and <strong>unlimitedStorage</strong>: to keep your API key, settings, usage counters, and voicemail recording on your device. The recording can be larger than Chrome's default storage allowance.</li>
+    <li><strong>contextMenus</strong>: to add VoiceWriter's items to the right-click menu for selected text.</li>
+    <li><strong>offscreen</strong>: a hidden extension page that records the microphone for dictation, plays Read aloud audio and copies results to the clipboard. The background worker can't do these itself.</li>
+    <li><strong>scripting</strong>: to add VoiceWriter to tabs that were already open when it was installed or updated, so they work without a reload.</li>
+    <li><strong>Access to api.groq.com</strong>: to send your requests to Groq.</li>
+    <li><strong>Access to all websites</strong>: so your shortcuts and the board work on whichever site you're on, and the result can be inserted there. It also lets SayIt work on calls in web dialers.</li>
+    <li><strong>Keyboard shortcuts</strong>: Alt+A and Alt+L are also registered as Chrome shortcuts, so they work on every tab. You can change them at <code>chrome://extensions/shortcuts</code>.</li>
+  </ul>
+
+  <h2>Children</h2>
+  <p>VoiceWriter is not directed at children under 13 and does not knowingly collect their information.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the new version will be posted here with a new effective date.</p>
+
+  <h2>Contact</h2>
+  <p>Questions or requests: open an issue at <a href="https://github.com/Xrenes/voicewriter/issues" rel="noopener">github.com/Xrenes/voicewriter/issues</a>.</p>
+
+  <footer>VoiceWriter Â· <a href="./">Home</a></footer>
+</main>
+</body>
+</html>

@@ -48,6 +48,12 @@ No window — speech is transcribed by Groq's Whisper using your own free Groq A
 This repository contains both the application source (`src/`, `src-tauri/`) and the
 marketing website (`site/`).
 
+**Chrome extension:** [`voiceWriter_chrome-extension/`](voiceWriter_chrome-extension/) is a browser version with
+SayIt voicemail drop for web dialers (Alt+L), dictation (Alt+C), a copy board (Alt+A),
+Read aloud (Control+Alt+C) and the Refine / Professional / Humanize rewrites. The speech
+and writing features use only the Groq API; SayIt runs entirely in the browser. See its [README](voiceWriter_chrome-extension/README.md) to
+load it or publish it.
+
 ---
 
 ## Prerequisites

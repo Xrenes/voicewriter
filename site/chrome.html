@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VoiceWriter for Chrome: dictate, read aloud, rewrite and drop voicemails in your browser</title>
+<meta name="description" content="The VoiceWriter Chrome extension: hold Alt+C to dictate into any field, hear selected text read aloud, rewrite it in one key, keep a see-through Board, and drop a recorded voicemail into web dialer calls." />
+<meta name="theme-color" content="#000000" />
+<meta property="og:title" content="VoiceWriter for Chrome" />
+<meta property="og:description" content="Dictation, read aloud, one-key rewrites and voicemail drop, right in your browser." />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="assets/chrome/screenshot-2.png" />
+
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="assets/favicon.ico" sizes="any" />
+<link rel="apple-touch-icon" href="assets/icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="guide.css" />
+<style>
+  .shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 8px; }
+  .shots figure { margin: 0; }
+  .shots img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--border); }
+  .shots figcaption { margin-top: 8px; font-size: 0.88rem; color: var(--dim); text-align: center; }
+  .keys-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  .keys-table th, .keys-table td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .keys-table th { color: var(--dim); font-weight: 500; }
+  .keys-table td:first-child { white-space: nowrap; }
+  .table-wrap { overflow-x: auto; max-width: 760px; margin: 0 auto; }
+  @media (max-width: 720px) { .shots { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<header class="site-header" id="siteHeader">
+  <div class="wrap header-inner">
+    <a class="brand" href="./" aria-label="VoiceWriter home">
+      <img src="assets/icon.png" alt="" width="26" height="26" class="brand-mark" />
+      <span>VoiceWriter</span>
+    </a>
+    <nav class="header-actions">
+      <a href="./" class="btn btn-ghost btn-sm nav-hide-sm">Windows app</a>
+      <a href="#setup" class="btn btn-ghost btn-sm nav-hide-sm">Setup guide</a>
+      <a href="#features" class="btn btn-ghost btn-sm nav-hide-sm">Features</a>
+      <a href="#shortcuts" class="btn btn-ghost btn-sm nav-hide-sm">Shortcuts</a>
+      <a href="#install" class="btn btn-accent btn-sm">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero wrap">
+    <p class="eyebrow">VoiceWriter for Chrome</p>
+    <h1>Your voice, in every <span class="ink">browser tab<span class="ink-line" aria-hidden="true"></span></span>.</h1>
+    <p class="lead">
+      Hold <span class="k">Alt</span><span class="k">C</span> to dictate into any field.
+      Press <span class="k">Ctrl</span><span class="k">Alt</span><span class="k">C</span> to hear selected text,
+      <span class="k">Alt</span><span class="k">R</span> / <span class="k">P</span> / <span class="k">H</span> to rewrite it,
+      and <span class="k">Alt</span><span class="k">L</span> to drop your recorded voicemail into a call.
+      No install, no window: it lives in your toolbar.
+    </p>
+    <div class="hero-actions">
+      <a href="#install" class="btn btn-accent btn-lg">Download for Chrome</a>
+      <a href="#setup" class="btn btn-ghost btn-lg">Watch the setup guide</a>
+    </div>
+    <p class="hero-meta">Free · Chrome and Chromium browsers (Edge, Brave) · <span class="mono">v1.6.0</span> · uses your own Groq key</p>
+  </section>
+
+  <section id="setup" class="slab wrap">
+    <div class="slab-head">
+      <h2>Set up in four short steps.</h2>
+      <p>Watch each step play out, or click through at your own pace. The most common snag, Read aloud's voice terms, is step 4.</p>
+    </div>
+    <div class="guide" id="guide" tabindex="-1">
+      <div class="g-tabs" role="tablist" aria-label="Setup topics"></div>
+      <div class="g-body">
+        <div>
+          <ol class="g-steps"></ol>
+          <div class="g-controls">
+            <button id="gPrev" aria-label="Previous step">←</button>
+            <button id="gPlay">▶ Play</button>
+            <button id="gNext" aria-label="Next step">→</button>
+          </div>
+        </div>
+        <div class="g-screen-col">
+          <div class="g-window" aria-hidden="true">
+            <div class="g-chrome">
+              <span class="g-dots"><i></i><i></i><i></i></span>
+              <span class="g-url"><span></span><span class="caret"></span></span>
+              <span class="g-ext"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 3a2 2 0 0 1 4 0v2h4a1 1 0 0 1 1 1v4h-2a2 2 0 0 0 0 4h2v4a1 1 0 0 1-1 1h-4v-2a2 2 0 0 0-4 0v2H6a1 1 0 0 1-1-1v-4h2a2 2 0 0 0 0-4H5V6a1 1 0 0 1 1-1h4z"/></svg></span>
+            </div>
+            <div class="g-screen">
+              <svg class="g-cursor" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.5L16 20l-3 1.5-3.5-7.5L4 18z" fill="#fff" stroke="#000" stroke-width="1.2"/></svg>
+              <span class="g-note">Simplified illustration</span>
+            </div>
+          </div>
+          <p class="g-caption"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="slab wrap">
+    <div class="slab-head">
+      <h2>Five tools, one shortcut each.</h2>
+      <p>Each one shows a small note next to your cursor while it works, so you always know what it's doing.</p>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <h3>Dictation</h3>
+        <p>Click a text field, hold <span class="k">Alt</span><span class="k">C</span>, speak and release. Your words are typed where the cursor is, with punctuation cleaned up. Works in Gmail, Docs, HubSpot and most web apps.</p>
+      </article>
+      <article class="card">
+        <h3>Read aloud</h3>
+        <p>Select text, click a cell in Google Sheets or Excel for the web, or click into a text box, then press <span class="k">Ctrl</span><span class="k">Alt</span><span class="k">C</span>. Press again to stop. English voices.</p>
+      </article>
+      <article class="card">
+        <h3>Rewrite in one key</h3>
+        <p><span class="k">Alt</span><span class="k">R</span> fixes spelling and grammar, <span class="k">Alt</span><span class="k">P</span> turns a draft into a polished reply, <span class="k">Alt</span><span class="k">H</span> makes stiff text sound natural. The result replaces your selection; Ctrl+Z undoes it.</p>
+      </article>
+      <article class="card">
+        <h3>SayIt voicemail drop</h3>
+        <p>Record a few voicemails, or upload audio files, and pick the one calls get. On a call in Aloware, GoHighLevel or HubSpot, press <span class="k">Alt</span><span class="k">L</span> at the beep and it plays into the call while your mic is muted. Runs entirely in your browser.</p>
+      </article>
+      <article class="card">
+        <h3>Board</h3>
+        <p><span class="k">Alt</span><span class="k">A</span> opens a see-through board that follows you across tabs. Dictate onto it instead of the page, and it's copied, ready to paste into any app.</p>
+      </article>
+      <article class="card">
+        <h3>Private by design</h3>
+        <p>No account and no VoiceWriter servers. Audio and text go straight from your browser to Groq with your own key, only when you press a shortcut. <a href="privacy.html">Privacy policy</a>.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="slab wrap" aria-label="Screenshots">
+    <div class="shots">
+      <figure><img src="assets/chrome/screenshot-2.png" alt="VoiceWriter dictation in Chrome" width="1280" height="800" loading="lazy" /><figcaption>Dictation</figcaption></figure>
+      <figure><img src="assets/chrome/screenshot-3.png" alt="VoiceWriter rewrite modes in Chrome" width="1280" height="800" loading="lazy" /><figcaption>Rewrite modes</figcaption></figure>
+      <figure><img src="assets/chrome/screenshot-1.png" alt="VoiceWriter SayIt voicemail drop" width="1280" height="800" loading="lazy" /><figcaption>SayIt voicemail drop</figcaption></figure>
+      <figure><img src="assets/chrome/screenshot-4.png" alt="VoiceWriter see-through Board" width="1280" height="800" loading="lazy" /><figcaption>Board</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="shortcuts" class="slab wrap">
+    <div class="slab-head">
+      <h2>Shortcuts</h2>
+      <p>All of them can be changed in the extension's popup → Hotkeys.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="keys-table">
+        <tr><th>Keys</th><th>What it does</th></tr>
+        <tr><td><span class="k">Alt</span><span class="k">C</span> (hold)</td><td>Dictate into the focused field, or onto the Board when it's open</td></tr>
+        <tr><td><span class="k">Ctrl</span><span class="k">Alt</span><span class="k">C</span></td><td>Read the selection aloud; press again to stop</td></tr>
+        <tr><td><span class="k">Alt</span><span class="k">R</span></td><td>Refine: fix spelling, grammar and structure</td></tr>
+        <tr><td><span class="k">Alt</span><span class="k">P</span></td><td>Professional: rewrite as a polished, courteous reply</td></tr>
+        <tr><td><span class="k">Alt</span><span class="k">H</span></td><td>Humanize: make the wording sound natural</td></tr>
+        <tr><td><span class="k">Alt</span><span class="k">L</span></td><td>SayIt: play your voicemail into the call; press again to stop</td></tr>
+        <tr><td><span class="k">Alt</span><span class="k">A</span></td><td>Open or close the Board</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="install" class="get wrap">
+    <div class="get-card">
+      <div class="get-main">
+        <p class="eyebrow">Install · v1.6.0</p>
+        <h2>VoiceWriter for Chrome</h2>
+        <p class="get-lead">For Chrome, Edge and Brave. The Chrome Web Store listing is on its way; until then, install it from this download in a minute.</p>
+        <a href="downloads/voicewriter-chrome-1.6.0.zip" class="btn btn-accent btn-lg get-btn" download>
+          Download extension · .zip<span class="sz mono">76 KB</span>
+        </a>
+        <ol class="flow flow-compact">
+          <li><span class="n">1</span><p>Unzip the download into a folder you'll keep (Chrome loads it from there, so don't delete it).</p></li>
+          <li><span class="n">2</span><p>Open <span class="mono">chrome://extensions</span> and turn on <strong>Developer mode</strong> (top right).</p></li>
+          <li><span class="n">3</span><p>Click <strong>Load unpacked</strong> and pick the unzipped folder.</p></li>
+          <li><span class="n">4</span><p>Pin VoiceWriter to the toolbar, open it and add your free Groq key.</p></li>
+        </ol>
+        <p class="get-links">
+          <a href="https://github.com/Xrenes/voicewriter/tree/main/voiceWriter_chrome-extension">Source &amp; issues</a>
+          ·
+          <a href="privacy.html">Privacy policy</a>
+        </p>
+      </div>
+      <aside class="get-side">
+        <p><strong>API key:</strong> create one free at <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> (no card needed), then paste it into the popup under <strong>API Keys &amp; Usage</strong>.</p>
+        <p><strong>Microphone:</strong> Chrome asks once, in a VoiceWriter tab. After that dictation works on every site.</p>
+        <p><strong>Where it can't run:</strong> Chrome's own pages (<span class="mono">chrome://</span>) and the Web Store block extensions. The Board and SayIt shortcuts still work there.</p>
+        <p><strong>Voicemail rules:</strong> check your local rules on prerecorded voicemail (in the US, the TCPA) before using SayIt.</p>
+        <p><strong>Want it outside the browser?</strong> The <a href="./">Windows app</a> does dictation and rewrites in every program.</p>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span class="footer-brand"><img src="assets/icon.png" alt="" width="22" height="22" /> VoiceWriter</span>
+    <span class="footer-note"><a href="./">Windows app</a> · <a href="privacy.html">Privacy</a> · not affiliated with Groq or Google</span>
+    <a href="https://github.com/Xrenes/voicewriter">GitHub</a>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>

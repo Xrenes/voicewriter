@@ -741,9 +741,10 @@
         if (["refine", "professional", "humanize"].includes(msg.action)) rewrite(msg.action);
         return false;
       case "vw-speak":
-        if (msg.state === "speaking") toast("speak", `Speaking… ${settings.hotkeys.speak || "Read aloud"} to stop`, 2500);
+        if (msg.state === "speaking") toast("speak", `Speaking… ${settings.hotkeys.speak || "Read aloud"} to stop`, 0);
         else if (msg.state === "error") toast("error", msg.text, 4000);
         else if (msg.state === "done") hideToast();
+        else if (msg.state === "stopped") toast("done", "Stopped", 900);
         return false;
       case "vw-toast":
         if (!isTop) return false;
