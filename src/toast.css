@@ -72,3 +72,28 @@ body {
     transform: rotate(360deg);
   }
 }
+
+/* Recording: blinking red dot, up for as long as the key is held. */
+.toast[data-kind="rec"] .icon {
+  background: #ff4d4d;
+  animation: blink-red 1.1s ease-in-out infinite;
+}
+
+/* Reading aloud: pulsing brand-pink dot, up for the whole playback. */
+.toast[data-kind="speak"] .icon {
+  background: #d6486c;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes blink-red {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    transform: scale(0.7);
+    opacity: 0.6;
+  }
+}

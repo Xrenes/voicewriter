@@ -465,10 +465,16 @@ fn start_recording(app: &AppHandle<Wry>) {
     let cfg = settings::load(app);
     let state: State<AppState> = app.state();
     match state.recorder.start(&cfg.mic_device) {
-        Ok(()) => events::emit(app, Status::Recording, None),
+        Ok(()) => {
+            events::emit(app, Status::Recording, None);
+            let key = if cfg.hotkey.is_empty() { "the shortcut".to_string() } else { cfg.hotkey.clone() };
+            show_toast(app, ToastKind::Rec, &format!("Listening… release {key} to insert"), None);
+        }
         Err(e) => {
             state.session.lock().finish();
-            events::emit(app, Status::Error, Some(mic_hint(&e.to_string())));
+            let message = mic_hint(&e.to_string());
+            show_toast(app, ToastKind::Error, &message, Some(Duration::from_secs(5)));
+            events::emit(app, Status::Error, Some(message));
         }
     }
 }
@@ -483,6 +489,7 @@ fn stop_and_transcribe(app: &AppHandle<Wry>) {
         Ok(s) => s,
         Err(e) => {
             state.session.lock().finish();
+            show_toast(app, ToastKind::Error, &e.to_string(), Some(Duration::from_secs(5)));
             events::emit(app, Status::Error, Some(e.to_string()));
             return;
         }
@@ -491,11 +498,13 @@ fn stop_and_transcribe(app: &AppHandle<Wry>) {
     let secs = samples.len() as f64 / audio::TARGET_SR as f64;
     if secs < MIN_AUDIO_SECS {
         state.session.lock().finish();
+        show_toast(app, ToastKind::Error, "Too short. Hold the shortcut while you speak.", Some(Duration::from_secs(2)));
         events::emit(app, Status::Idle, None);
         return;
     }
 
     events::emit(app, Status::Transcribing, None);
+    show_toast(app, ToastKind::Busy, "Transcribing…", None);
 
     let target = *state.target.lock();
     let app = app.clone();
@@ -549,6 +558,16 @@ fn stop_and_transcribe(app: &AppHandle<Wry>) {
 fn finish(app: &AppHandle<Wry>, status: Status, detail: Option<String>) {
     let state: State<AppState> = app.state();
     state.session.lock().finish();
+    match (status, detail.as_deref()) {
+        (Status::Idle, None) => show_toast(app, ToastKind::Done, "Inserted", Some(Duration::from_millis(1000))),
+        (Status::Idle, Some(_)) => show_toast(
+            app,
+            ToastKind::Error,
+            "Didn't catch anything. Try again a little closer to the mic.",
+            Some(Duration::from_millis(2500)),
+        ),
+        (_, msg) => show_toast(app, ToastKind::Error, msg.unwrap_or("Something went wrong"), Some(Duration::from_secs(5))),
+    };
     events::emit(app, status, detail);
     // Belt-and-braces: nothing in the dictation path should ever reveal the
     // window, but if the dev webview or a focus race did, put it back.
@@ -573,6 +592,7 @@ fn on_speak_toggle(app: &AppHandle<Wry>) {
 
     if speaker.is_speaking() {
         speaker.stop();
+        show_toast(app, ToastKind::Done, "Stopped", Some(Duration::from_millis(900)));
         events::emit(app, Status::Idle, None);
         return;
     }
@@ -580,9 +600,16 @@ fn on_speak_toggle(app: &AppHandle<Wry>) {
     let app = app.clone();
     std::thread::spawn(move || {
         events::emit(&app, Status::Speaking, Some("capturing selection…".into()));
+        show_toast(&app, ToastKind::Busy, "Getting audio…", None);
         let text = match speak::capture_selection(&app) {
             Ok(t) => t,
             Err(e) => {
+                let message = if e.to_string().contains("no text selected") {
+                    "Select some text first.".to_string()
+                } else {
+                    e.to_string()
+                };
+                show_toast(&app, ToastKind::Error, &message, Some(Duration::from_millis(2500)));
                 events::emit(&app, Status::Error, Some(e.to_string()));
                 return;
             }
@@ -594,6 +621,7 @@ fn on_speak_toggle(app: &AppHandle<Wry>) {
         drop(state);
         if let Err(e) = speak::speak(&app, &speaker, &text) {
             usage::record_err(&app, usage::Purpose::SpeakAloud, &format!("speak: {e}"));
+            show_toast(&app, ToastKind::Error, &e.to_string(), Some(Duration::from_secs(4)));
             events::emit(&app, Status::Error, Some(e.to_string()));
             return;
         }
@@ -692,10 +720,14 @@ fn refine_selection(app: &AppHandle<Wry>, target: typer::Target, style: refine::
 }
 
 #[derive(Clone, Copy)]
-enum ToastKind {
+pub(crate) enum ToastKind {
     Busy,
     Done,
     Error,
+    /// Recording: blinking red dot.
+    Rec,
+    /// Reading aloud: speaker mark.
+    Speak,
 }
 
 impl ToastKind {
@@ -704,6 +736,8 @@ impl ToastKind {
             ToastKind::Busy => "busy",
             ToastKind::Done => "done",
             ToastKind::Error => "error",
+            ToastKind::Rec => "rec",
+            ToastKind::Speak => "speak",
         }
     }
 }
@@ -711,8 +745,9 @@ impl ToastKind {
 /// Show a small status pill just below the mouse cursor, without taking
 /// focus from the app the user is working in (Refine pastes back into it).
 /// `hide_after: None` keeps it up until the next toast replaces it.
-fn show_toast(app: &AppHandle<Wry>, kind: ToastKind, text: &str, hide_after: Option<Duration>) {
-    let Some(win) = app.get_webview_window("toast") else { return };
+/// Returns the toast's generation, for `hide_toast_if`.
+pub(crate) fn show_toast(app: &AppHandle<Wry>, kind: ToastKind, text: &str, hide_after: Option<Duration>) -> u64 {
+    let Some(win) = app.get_webview_window("toast") else { return 0 };
     let state: State<AppState> = app.state();
     let gen = state.toast_gen.fetch_add(1, Ordering::SeqCst) + 1;
     drop(state);
@@ -733,6 +768,20 @@ fn show_toast(app: &AppHandle<Wry>, kind: ToastKind, text: &str, hide_after: Opt
                 }
             }
         });
+    }
+    gen
+}
+
+/// Hide the toast only if it is still the one `gen` showed, so a task that
+/// ends late never hides a newer task's toast.
+pub(crate) fn hide_toast_if(app: &AppHandle<Wry>, gen: u64) {
+    let state: State<AppState> = app.state();
+    let current = state.toast_gen.load(Ordering::SeqCst) == gen;
+    drop(state);
+    if current {
+        if let Some(win) = app.get_webview_window("toast") {
+            hide_without_focus(&win);
+        }
     }
 }
 

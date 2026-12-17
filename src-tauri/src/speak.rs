@@ -187,6 +187,10 @@ fn play_and_wait(app: &tauri::AppHandle, speaker: &Arc<Speaker>, audio: Vec<u8>)
     let gen = speaker.play(audio)?;
     eprintln!("speak: playback started (gen={gen})");
     crate::events::emit(app, crate::events::Status::Speaking, Some("playing… 0%".into()));
+    // Stays up for the whole playback, so it's clear what's going on and how to stop it.
+    let key = crate::settings::load(app).speak_hotkey;
+    let stop = if key.is_empty() { String::new() } else { format!(" {key} to stop") };
+    let toast = crate::show_toast(app, crate::ToastKind::Speak, &format!("Speaking…{stop}"), None);
     speaker.wait_until_done(gen, |pct| {
         crate::events::emit(
             app,
@@ -195,5 +199,6 @@ fn play_and_wait(app: &tauri::AppHandle, speaker: &Arc<Speaker>, audio: Vec<u8>)
         );
     });
     eprintln!("speak: playback finished, total {:?}", t0.elapsed());
+    crate::hide_toast_if(app, toast);
     Ok(())
 }

@@ -1,7 +1,7 @@
 import { listen } from "@tauri-apps/api/event";
 
 interface ToastPayload {
-  kind: "busy" | "done" | "error";
+  kind: "busy" | "done" | "error" | "rec" | "speak";
   text: string;
 }
 
